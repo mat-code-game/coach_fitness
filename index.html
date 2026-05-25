@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Coach Fitness IA</title>
+    <meta name="theme-color" content="#1a1a1a">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/lucide/dist/umd/lucide.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+
+    <!-- Modal de Configuration Initiale -->
+    <div id="setup-modal" class="modal">
+        <div class="modal-content text-center" id="setup-step-1">
+            <i data-lucide="shield-check" class="accent-icon"></i>
+            <h2>Confidentialité</h2>
+            <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 20px;">
+                Pour protéger tes données, nous avons besoin de ton accord sur notre 
+                <a href="#" id="open-privacy-link" style="color: var(--primary); text-decoration: underline;">Politique de Confidentialité</a>.
+            </p>
+            <button id="accept-privacy-btn" class="btn-primary w-100">
+                Accepter et Continuer
+            </button>
+        </div>
+
+        <div class="modal-content text-center" id="setup-step-2" style="display: none;">
+            <i data-lucide="dumbbell" class="accent-icon"></i>
+            <h2>Bienvenue, Athlète !</h2>
+            <p>Pour commencer avec ton Coach Fitness IA, configure ta clé API Groq gratuite.</p>
+            <a href="https://console.groq.com/keys" target="_blank" class="btn-outline">
+                <i data-lucide="external-link"></i> Obtenir ma clé
+            </a>
+            <input type="password" id="api-key-input" placeholder="Clé gsk_..." class="input-field mt-3">
+            <button id="save-setup-btn" class="btn-primary mt-3 w-100">
+                <i data-lucide="play"></i> Démarrer l'entraînement
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal Politique de Confidentialité -->
+    <div id="privacy-policy-modal" class="modal">
+        <div class="modal-content" style="max-height: 80vh; overflow-y: auto; text-align: left;">
+            <div class="modal-header">
+                <h2>Politique de Confidentialité</h2>
+                <button id="close-privacy-policy" class="icon-btn"><i data-lucide="x"></i></button>
+            </div>
+            <div class="settings-body mt-3" style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.5;">
+                <h3 style="color: var(--text-main); margin-bottom: 5px;">1. Données locales</h3>
+                <p class="mb-3">Toutes tes données (clé API, historique) sont stockées localement sur ton appareil. Rien n'est envoyé sur nos serveurs.</p>
+                
+                <h3 style="color: var(--text-main); margin-bottom: 5px;">2. API Externe (Groq)</h3>
+                <p class="mb-3">Les messages et photos sont envoyés de manière chiffrée à l'API Groq pour générer les réponses de l'IA. Groq ne conserve pas ces données pour entraîner ses modèles.</p>
+                
+                <h3 style="color: var(--text-main); margin-bottom: 5px;">3. Photos et Vie Privée</h3>
+                <p class="mb-3">Les photos de tes repas sont traitées instantanément et ne sont pas sauvegardées de façon permanente.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- En-tête de l'application -->
+    <header>
+        <div class="header-left">
+            <div class="logo">
+                <i data-lucide="activity"></i>
+                <h1>Coach IA</h1>
+            </div>
+            <div class="xp-widget">
+                <span id="level-badge" class="level-badge">Niv 1</span>
+                <div class="xp-bar-container">
+                    <div id="xp-bar-fill" class="xp-bar-fill"></div>
+                </div>
+            </div>
+        </div>
+        <button id="open-settings" class="icon-btn">
+            <i data-lucide="settings"></i>
+        </button>
+    </header>
+
+    <main>
+        <!-- Vue Accueil (Hub) -->
+        <div id="hub-view" class="view-container active">
+            
+            <!-- Hydratation Widget -->
+            <div class="water-widget mb-3">
+                <div class="water-info">
+                    <h3><i data-lucide="droplets"></i> Hydratation</h3>
+                    <p><span id="water-current">0</span>L / <span id="water-goal">2.5</span>L</p>
+                </div>
+                <div class="water-progress-container">
+                    <div id="water-fill" class="water-fill"></div>
+                </div>
+                <button id="add-water-btn" class="btn-outline mt-3 w-100"><i data-lucide="plus"></i> Boire 250ml</button>
+            </div>
+
+            <h2 class="section-title">Ton espace</h2>
+            <div class="hub-grid">
+                <button class="hub-card" data-target="program-view">
+                    <div class="card-icon"><i data-lucide="calendar-days"></i></div>
+                    <h3>Programme</h3>
+                    <p>Crée ton plan sur mesure</p>
+                </button>
+                <button class="hub-card" data-target="coach-view">
+                    <div class="card-icon"><i data-lucide="message-circle"></i></div>
+                    <h3>Coach 24/7</h3>
+                    <p>Pose tes questions</p>
+                </button>
+                <button class="hub-card" data-target="tabata-view">
+                    <div class="card-icon"><i data-lucide="timer"></i></div>
+                    <h3>Chrono Tabata</h3>
+                    <p>Minuteur HIIT interactif</p>
+                </button>
+                <button class="hub-card" data-target="nutrition-view">
+                    <div class="card-icon"><i data-lucide="utensils"></i></div>
+                    <h3>Nutrition</h3>
+                    <p>Analyse tes repas</p>
+                </button>
+                <button class="hub-card" data-target="fridge-view">
+                    <div class="card-icon"><i data-lucide="refrigerator"></i></div>
+                    <h3>Frigo Magique</h3>
+                    <p>Recettes avec tes restes</p>
+                </button>
+                <button class="hub-card" data-target="tdee-view">
+                    <div class="card-icon"><i data-lucide="calculator"></i></div>
+                    <h3>Calculateur</h3>
+                    <p>Objectifs caloriques (TDEE)</p>
+                </button>
+            </div>
+        </div>
+
+        <!-- Vue Générateur de Programme (Chat) -->
+        <div id="program-view" class="view-container">
+            <div class="view-header" style="justify-content: space-between;">
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <button class="back-btn"><i data-lucide="arrow-left"></i></button>
+                    <h2>Création de Programme</h2>
+                </div>
+                <button class="icon-btn toggle-tts"><i data-lucide="volume-x"></i></button>
+            </div>
+            <div class="chat-area" id="program-chat-area">
+                <div class="message ai-message">
+                    <p>Salut ! Dis-moi ce que tu cherches : perdre du poids, prendre du muscle, ou te remettre en forme ? Précise ton niveau et combien de jours par semaine tu peux t'entraîner.</p>
+                </div>
+            </div>
+            <div class="chat-input-zone">
+                <input type="text" id="program-input" placeholder="Ex: Je veux prendre du muscle..." class="input-field">
+                <button id="program-send" class="btn-icon-primary"><i data-lucide="send"></i></button>
+            </div>
+        </div>
+
+        <!-- Vue Coach 24/7 (Chat Général) -->
+        <div id="coach-view" class="view-container">
+            <div class="view-header" style="justify-content: space-between;">
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <button class="back-btn"><i data-lucide="arrow-left"></i></button>
+                    <h2>Coach Fitness</h2>
+                </div>
+                <button class="icon-btn toggle-tts"><i data-lucide="volume-x"></i></button>
+            </div>
+            <div class="chat-area" id="coach-chat-area">
+                <div class="message ai-message">
+                    <p>Prêt à tout casser aujourd'hui ? Je suis là pour répondre à tes questions sur l'entraînement, la récup ou la motivation !</p>
+                </div>
+            </div>
+            <div class="chat-input-zone">
+                <input type="text" id="coach-input" placeholder="Pose ta question..." class="input-field">
+                <button id="coach-send" class="btn-icon-primary"><i data-lucide="send"></i></button>
+            </div>
+        </div>
+
+        <!-- Vue Chrono Tabata -->
+        <div id="tabata-view" class="view-container">
+            <div class="view-header">
+                <button class="back-btn"><i data-lucide="arrow-left"></i></button>
+                <h2>Chrono Tabata</h2>
+            </div>
+            <div class="tabata-container text-center">
+                <div id="tabata-circle" class="tabata-circle">
+                    <h1 id="tabata-time">20</h1>
+                    <p id="tabata-phase">Travail</p>
+                </div>
+                <div class="tabata-controls mt-3">
+                    <button id="tabata-start" class="btn-primary w-100"><i data-lucide="play"></i> Démarrer</button>
+                    <button id="tabata-reset" class="btn-outline w-100 mt-3"><i data-lucide="rotate-ccw"></i> Réinitialiser</button>
+                </div>
+                <div class="tabata-settings mt-3">
+                    <div class="setting-group">
+                        <label>Travail (s)</label>
+                        <input type="number" id="tabata-work-input" class="input-field" value="20" min="5">
+                    </div>
+                    <div class="setting-group">
+                        <label>Repos (s)</label>
+                        <input type="number" id="tabata-rest-input" class="input-field" value="10" min="5">
+                    </div>
+                    <div class="setting-group">
+                        <label>Tours</label>
+                        <input type="number" id="tabata-rounds-input" class="input-field" value="8" min="1">
+                    </div>
+                </div>
+                <p class="mt-3" style="color: var(--text-muted);">Tour actuel : <span id="tabata-round-display">1</span> / <span id="tabata-total-rounds-display">8</span></p>
+            </div>
+        </div>
+
+        <!-- Vue Nutrition (Analyse Photo) -->
+        <div id="nutrition-view" class="view-container">
+            <div class="view-header">
+                <button class="back-btn"><i data-lucide="arrow-left"></i></button>
+                <h2>Analyse Repas</h2>
+            </div>
+            <div class="upload-zone" id="meal-upload-zone">
+                <i data-lucide="camera" class="upload-icon"></i>
+                <p>Prends ton assiette en photo pour estimer les macros et calories.</p>
+                <input type="file" id="meal-image-input" accept="image/*" capture="environment" hidden>
+                <img id="meal-preview" alt="Aperçu du repas" style="display: none;">
+            </div>
+            <button id="analyze-meal-btn" class="btn-primary w-100 mt-3" disabled>
+                <i data-lucide="search"></i> Analyser le repas
+            </button>
+            <div id="nutrition-result" class="result-area mt-3" style="display: none;"></div>
+        </div>
+
+        <!-- Vue Frigo Magique -->
+        <div id="fridge-view" class="view-container">
+            <div class="view-header">
+                <button class="back-btn"><i data-lucide="arrow-left"></i></button>
+                <h2>Frigo Magique</h2>
+            </div>
+            <div class="upload-zone" id="fridge-upload-zone">
+                <i data-lucide="refrigerator" class="upload-icon"></i>
+                <p>Prends ton frigo ou tes restes en photo, l'IA te trouve 3 recettes.</p>
+                <input type="file" id="fridge-image-input" accept="image/*" capture="environment" hidden>
+                <img id="fridge-preview" alt="Aperçu du frigo" style="display: none;">
+            </div>
+            <button id="analyze-fridge-btn" class="btn-primary w-100 mt-3" disabled>
+                <i data-lucide="chef-hat"></i> Trouver des recettes
+            </button>
+            <div id="fridge-result" class="result-area mt-3" style="display: none;"></div>
+        </div>
+
+        <!-- Vue Calculateur TDEE -->
+        <div id="tdee-view" class="view-container">
+            <div class="view-header">
+                <button class="back-btn"><i data-lucide="arrow-left"></i></button>
+                <h2>Calculateur Objectifs</h2>
+            </div>
+            <div class="form-container">
+                <div class="form-group mb-3">
+                    <label>Sexe</label>
+                    <select id="tdee-gender" class="input-field">
+                        <option value="homme">Homme</option>
+                        <option value="femme">Femme</option>
+                    </select>
+                </div>
+                <div class="form-group mb-3">
+                    <label>Âge (années)</label>
+                    <input type="number" id="tdee-age" class="input-field" value="25" min="15">
+                </div>
+                <div class="form-group mb-3">
+                    <label>Poids (kg)</label>
+                    <input type="number" id="tdee-weight" class="input-field" value="70" min="30">
+                </div>
+                <div class="form-group mb-3">
+                    <label>Taille (cm)</label>
+                    <input type="number" id="tdee-height" class="input-field" value="175" min="100">
+                </div>
+                <div class="form-group mb-3">
+                    <label>Activité physique</label>
+                    <select id="tdee-activity" class="input-field">
+                        <option value="1.2">Sédentaire (peu ou pas de sport)</option>
+                        <option value="1.375">Légèrement actif (1-3x/semaine)</option>
+                        <option value="1.55" selected>Actif (3-5x/semaine)</option>
+                        <option value="1.725">Très actif (6-7x/semaine)</option>
+                    </select>
+                </div>
+                <div class="form-group mb-3">
+                    <label>Objectif</label>
+                    <select id="tdee-goal" class="input-field">
+                        <option value="lose">Perdre du poids (-500 kcal)</option>
+                        <option value="maintain" selected>Maintien du poids</option>
+                        <option value="gain">Prise de masse (+300 kcal)</option>
+                    </select>
+                </div>
+                <button id="calculate-tdee-btn" class="btn-primary w-100">Calculer mes Macros</button>
+            </div>
+            <div id="tdee-result" class="result-area mt-3" style="display: none; text-align: center;">
+                <h3 style="font-size: 2rem; margin: 0; color: var(--text-main);" id="tdee-calories">2500 kcal</h3>
+                <p style="color: var(--text-muted); margin-bottom: 15px;">Objectif quotidien</p>
+                <div style="display: flex; justify-content: space-around; background: var(--bg-dark); padding: 10px; border-radius: 12px;">
+                    <div><strong style="color: #ef4444;" id="tdee-prot">150g</strong><br><small>Protéines</small></div>
+                    <div><strong style="color: #f59e0b;" id="tdee-carb">250g</strong><br><small>Glucides</small></div>
+                    <div><strong style="color: #10b981;" id="tdee-fat">70g</strong><br><small>Lipides</small></div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Modal Paramètres -->
+    <div id="settings-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Paramètres</h2>
+                <button id="close-settings" class="icon-btn"><i data-lucide="x"></i></button>
+            </div>
+            <div class="settings-body mt-3">
+                <label>Clé API Groq</label>
+                <input type="password" id="settings-api-key" placeholder="gsk_..." class="input-field mb-3">
+                
+                <button id="settings-view-privacy" class="btn-outline w-100 mb-3" style="justify-content: center;">
+                    <i data-lucide="shield-check"></i> Politique de Confidentialité
+                </button>
+
+                <button id="reset-app-btn" class="btn-outline text-danger w-100" style="justify-content: center;">
+                    <i data-lucide="trash-2"></i> Réinitialiser l'application
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast"></div>
+
+    <script src="app.js"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>
